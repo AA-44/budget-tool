@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Control · Abdullah</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0c0c10;
+  --surface: #13131a;
+  --surface2: #1a1a24;
+  --border: #2a2a38;
+  --text: #e8e4dc;
+  --muted: #6a6478;
+  --accent: #f0c040;
+  --accent2: #40d4a0;
+  --accent3: #f06040;
+  --accent4: #6090f0;
+  --accent5: #c060f0;
+
+  --c1: #f0c040;
+  --c2: #40d4a0;
+  --c3: #f06040;
+  --c4: #6090f0;
+  --c5: #c060f0;
+  --c6: #f09040;
+  --c7: #40c0d4;
+  --c8: #f04090;
+  --c9: #90d040;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* GRID BACKGROUND */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(240,192,64,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240,192,64,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.header-left h1 {
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text);
+}
+
+.header-left h1 span { color: var(--accent); }
+
+.header-left p {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 8px;
+  letter-spacing: 0.05em;
+}
+
+.income-control {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 14px 18px;
+  min-width: 220px;
+}
+
+.income-control label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.income-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.income-input-row span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+
+.income-input-row input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.3rem;
+  font-weight: 500;
+  width: 120px;
+  outline: none;
+  padding: 2px 4px;
+}
+
+/* STATS ROW */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.stat-card.s1::before { background: var(--accent); }
+.stat-card.s2::before { background: var(--accent3); }
+.stat-card.s3::before { background: var(--accent2); }
+.stat-card.s4::before { background: var(--accent4); }
+
+.stat-card .s-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.stat-card .s-val {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.stat-card .s-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.s1 .s-val { color: var(--accent); }
+.s2 .s-val { color: var(--accent3); }
+.s3 .s-val { color: var(--accent2); }
+.s4 .s-val { color: var(--accent4); }
+
+/* MAIN LAYOUT */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* BUDGET SLIDERS */
+.sliders-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.panel-head {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-head h3 {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.panel-head .ph-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+.budget-item {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+
+.budget-item:last-child { border-bottom: none; }
+.budget-item:hover { background: rgba(255,255,255,0.02); }
+
+.bi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.bi-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.bi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bi-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bi-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  min-width: 36px;
+  text-align: right;
+}
+
+.bi-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 500;
+  min-width: 70px;
+  text-align: right;
+  transition: color 0.2s;
+}
+
+/* SLIDER */
+.slider-wrap {
+  position: relative;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.slider-fill {
+  position: absolute;
+  left: 0; top: 0;
+  height: 100%;
+  border-radius: 2px;
+  pointer-events: none;
+  transition: width 0.1s;
+}
+
+input[type=range] {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  margin: 0;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 2px currentColor;
+  transition: transform 0.15s;
+}
+
+input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.3); }
+
+/* SUB-ITEMS */
+.sub-items {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+
+.sub-items.open { display: block; }
+
+.sub-item {
+  display: flex;
+  align-items: center;
+  padding: 5px 4px 5px 12px;
+  gap: 6px;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.sub-item:hover { background: rgba(255,255,255,0.03); }
+
+.sub-item-name-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  flex: 1;
+  outline: none;
+  padding: 2px 4px;
+  transition: border-color 0.2s, color 0.2s;
+  min-width: 0;
+}
+.sub-item-name-input:hover { border-bottom-color: var(--border); }
+.sub-item-name-input:focus { border-bottom-color: var(--accent); color: var(--text); }
+
+.sub-item-sar {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.sub-item-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  width: 80px;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.2s;
+  flex-shrink: 0;
+}
+.sub-item-input:focus { border-color: var(--accent); }
+
+.sub-delete-btn {
+  background: none;
+  border: none;
+  color: var(--border);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 2px 5px;
+  line-height: 1;
+  transition: color 0.2s;
+  flex-shrink: 0;
+}
+.sub-delete-btn:hover { color: var(--accent3); }
+
+.sub-add-btn {
+  background: none;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  padding: 5px 12px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  margin-top: 6px;
+  transition: all 0.2s;
+}
+.sub-add-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+.sub-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 4px 2px 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+}
+.sub-total-label { color: var(--muted); }
+.sub-total-val { font-weight: 600; }
+
+.expand-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.65rem;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  transition: all 0.2s;
+}
+
+.expand-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* RIGHT PANEL */
+.right-panel { display: flex; flex-direction: column; gap: 20px; }
+
+/* DONUT CHART */
+.donut-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.donut-card h3 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.donut-wrap {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 16px;
+}
+
+.donut-wrap svg { transform: rotate(-90deg); }
+
+.donut-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-center .dc-val {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--accent2);
+  line-height: 1;
+}
+
+.donut-center .dc-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--muted);
+  margin-top: 3px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+}
+
+.legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-name { flex: 1; color: var(--muted); }
+.legend-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+/* SAVINGS PROJECTION */
+.projection-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.projection-card h3 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.proj-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.proj-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  width: 50px;
+  flex-shrink: 0;
+}
+
+.proj-bar-track {
+  flex: 1;
+  height: 18px;
+  background: var(--surface2);
+  position: relative;
+  overflow: hidden;
+}
+
+.proj-bar-fill {
+  height: 100%;
+  position: absolute;
+  left: 0; top: 0;
+  transition: width 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+.proj-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 500;
+  width: 72px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* HEALTH METER */
+.health-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.health-card h3 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+  color: var(--muted);
+}
+
+.health-score {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.health-score .hs-val {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: color 0.4s;
+}
+
+.health-score .hs-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  margin-top: 4px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.health-bars { display: flex; flex-direction: column; gap: 8px; }
+
+.hb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+}
+
+.hb-label { width: 90px; color: var(--muted); flex-shrink: 0; font-size: 0.65rem; }
+
+.hb-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hb-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s, background 0.4s;
+}
+
+.hb-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  width: 30px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* RESET BTN */
+.reset-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.reset-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+
+/* ALERT BANNER */
+.alert-banner {
+  padding: 10px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  border-left: 3px solid var(--accent3);
+  background: rgba(240,96,64,0.08);
+  margin-bottom: 12px;
+  display: none;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* PLAN BAR */
+.plan-bar-wrap {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.plan-bar-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+#planBar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.plan-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.plan-chip:hover { border-color: var(--accent); color: var(--accent); }
+.plan-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(240,192,64,0.08); }
+.plan-del { opacity: 0.4; font-size: 0.6rem; transition: opacity 0.2s; }
+.plan-del:hover { opacity: 1; color: var(--accent3); }
+.plan-new-btn {
+  background: none;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.plan-new-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+
+/* RESPONSIVE */
+@media (max-width: 750px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .right-panel { order: -1; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Budget <span>Control</span></h1>
+      <p>RIYADH · 2026 · SENIOR BUSINESS ANALYST · INTELMATIX</p>
+    </div>
+    <div class="income-control">
+      <label>Monthly Income (SAR)</label>
+      <div class="income-input-row">
+        <span>SAR</span>
+        <input type="number" id="incomeInput" value="18000" min="1000" max="100000" step="500" oninput="recalc()">
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN BAR -->
+  <div class="plan-bar-wrap">
+    <span class="plan-bar-label">Plans</span>
+    <div id="planBar"></div>
+  </div>
+
+  <!-- ALERT -->
+  <div class="alert-banner" id="alertBanner">⚠ Expenses exceed income — you are running a deficit.</div>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card s1">
+      <div class="s-label">Monthly Income</div>
+      <div class="s-val" id="statIncome">18,000</div>
+      <div class="s-sub">SAR / month</div>
+    </div>
+    <div class="stat-card s2">
+      <div class="s-label">Total Expenses</div>
+      <div class="s-val" id="statExpenses">11,750</div>
+      <div class="s-sub">SAR / month</div>
+    </div>
+    <div class="stat-card s3">
+      <div class="s-label">Net Surplus</div>
+      <div class="s-val" id="statSurplus">6,250</div>
+      <div class="s-sub">SAR / month</div>
+    </div>
+    <div class="stat-card s4">
+      <div class="s-label">Savings Rate</div>
+      <div class="s-val" id="statRate">34.7%</div>
+      <div class="s-sub">of gross income</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-grid">
+
+    <!-- SLIDERS PANEL -->
+    <div class="sliders-panel">
+      <div class="panel-head">
+        <h3>Expense Controls</h3>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="ph-sub" id="totalExpLabel">Total: SAR 11,750</span>
+          <button class="reset-btn" onclick="resetBudget()">↺ Reset</button>
+        </div>
+      </div>
+
+      <div id="budgetItems"></div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <!-- DONUT -->
+      <div class="donut-card">
+        <h3>Expense Breakdown</h3>
+        <div class="donut-wrap">
+          <svg width="180" height="180" viewBox="0 0 180 180" id="donutSvg"></svg>
+          <div class="donut-center">
+            <div class="dc-val" id="donutCenter">34.7%</div>
+            <div class="dc-label">Savings Rate</div>
+          </div>
+        </div>
+        <div class="legend" id="donutLegend"></div>
+      </div>
+
+      <!-- PROJECTION -->
+      <div class="projection-card">
+        <h3>📈 5-Year Savings Projection (8%/yr)</h3>
+        <div id="projBars"></div>
+      </div>
+
+      <!-- HEALTH -->
+      <div class="health-card">
+        <h3>Budget Health Score</h3>
+        <div class="health-score">
+          <div class="hs-val" id="healthScore">72</div>
+          <div class="hs-label" id="healthLabel">Good Shape</div>
+        </div>
+        <div class="health-bars" id="healthBars"></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DEFAULTS = [
+  { id:'rent',    name:'Rent',                    emoji:'🏠', color:'var(--c1)', step:100,
+    subs: [{name:'Apartment (2BR) with roomate', val:3000}] },
+  { id:'food',    name:'Food',                    emoji:'🍽️', color:'var(--c2)', step:50,
+    subs: [{name:'Groceries', val:300},{name:'Dining out', val:700},{name:'Coffee / cafes', val:200},{name:'Meal prep', val:700}] },
+  { id:'transport', name:'Transport',             emoji:'🚗', color:'var(--c3)', step:50,
+    subs: [{name:'Fuel', val:500},{name:'Maintenance', val:180},{name:'Car wash', val:100}] },
+  { id:'phone',   name:'Phone + Internet + Subs', emoji:'📱', color:'var(--c4)', step:50,
+    subs: [{name:'Home internet', val:200},{name:'Youtube Music', val:35},{name:'Claude', val:65},{name:'Lovable', val:218},{name:'ChatGPT', val:90},{name:'Athan', val:9},{name:'Snapchat', val:10}] },
+  { id:'gym',     name:'Gym + Health',            emoji:'🏋️', color:'var(--c5)', step:50,
+    subs: [{name:'Gym membership', val:189},{name:'Supplements / vitamins', val:300}] },
+  { id:'clothing', name:'Clothing + Personal',    emoji:'👕', color:'var(--c6)', step:50,
+    subs: [{name:'Clothing', val:300},{name:'Grooming / haircut', val:100},{name:'Personal care products', val:100}] },
+  { id:'jeddah',  name:'Jeddah Trips',            emoji:'✈️', color:'var(--c7)', step:50,
+    subs: [{name:'Flights (round trip avg)', val:750},{name:'Transport to airport', val:100}] },
+  { id:'entertainment', name:'Entertainment + Misc', emoji:'🎮', color:'var(--c8)', step:100,
+    subs: [{name:'Shopping / impulse buys', val:500},{name:'Padel', val:300},{name:'Misc / unplanned', val:300}] },
+  { id:'travel',  name:'Travel Fund',             emoji:'🌍', color:'var(--c9)', step:50,
+    subs: [{name:'International trips (sinking fund)', val:0}] },
+];
+
+// ── PLAN MANAGER ──────────────────────────────────────────────
+const DB = 'abdullah_budget_db';
+
+function dbLoad() {
+  try { return JSON.parse(localStorage.getItem(DB)) || { activePlan: 'Current', plans: {} }; }
+  catch(e) { return { activePlan: 'Current', plans: {} }; }
+}
+
+function dbSave(db) {
+  localStorage.setItem(DB, JSON.stringify(db));
+}
+
+function cloneDefaults() {
+  return DEFAULTS.map(d => {
+    const subs = d.subs.map(s => ({...s}));
+    return { ...d, subs, val: subs.reduce((a,s) => a+s.val, 0) };
+  });
+}
+
+function budgetToSlim(b) {
+  return b.map(item => ({ id: item.id, subs: item.subs.map(s => ({...s})) }));
+}
+
+function slimToBudget(slim) {
+  return DEFAULTS.map(def => {
+    const found = slim.find(p => p.id === def.id);
+    const subs = found ? found.subs.map(s => ({...s})) : def.subs.map(s => ({...s}));
+    return { ...def, subs, val: subs.reduce((a,s) => a+s.val, 0) };
+  });
+}
+
+function savePlan(name, income) {
+  const db = dbLoad();
+  db.plans[name] = { income: income || 18000, budget: budgetToSlim(budget) };
+  db.activePlan = name;
+  dbSave(db);
+  showToast(`✓ Saved "${name}"`);
+  renderPlanBar();
+}
+
+function loadPlan(name) {
+  const db = dbLoad();
+  const plan = db.plans[name];
+  if (!plan) return;
+  db.activePlan = name;
+  dbSave(db);
+  budget = slimToBudget(plan.budget);
+  openPanels = {};
+  document.getElementById('incomeInput').value = plan.income || 18000;
+  buildUI();
+  renderPlanBar();
+}
+
+function deletePlan(name) {
+  const db = dbLoad();
+  if (Object.keys(db.plans).length <= 1) { showToast('⚠ Keep at least one plan'); return; }
+  delete db.plans[name];
+  const first = Object.keys(db.plans)[0];
+  db.activePlan = first;
+  dbSave(db);
+  loadPlan(first);
+}
+
+function autoSave() {
+  const db = dbLoad();
+  const name = db.activePlan || 'Current';
+  db.plans[name] = { income: getIncome(), budget: budgetToSlim(budget) };
+  db.activePlan = name;
+  dbSave(db);
+  showToast('✓ Auto-saved');
+  renderPlanBar();
+}
+
+function renderPlanBar() {
+  const db = dbLoad();
+  const bar = document.getElementById('planBar');
+  if (!bar) return;
+  const names = Object.keys(db.plans);
+  bar.innerHTML = names.map(n => `
+    <div class="plan-chip ${n === db.activePlan ? 'active' : ''}" onclick="loadPlan('${n}')">
+      ${n}
+      ${names.length > 1 ? `<span class="plan-del" onclick="event.stopPropagation();deletePlan('${n}')">✕</span>` : ''}
+    </div>
+  `).join('') + `
+    <button class="plan-new-btn" onclick="promptNewPlan()">＋ New plan</button>
+  `;
+}
+
+function promptNewPlan() {
+  const name = prompt('Plan name (e.g. "Scenario B – 28K salary"):');
+  if (!name || !name.trim()) return;
+  const n = name.trim();
+  savePlan(n, getIncome());
+}
+
+function showToast(msg) {
+  let t = document.getElementById('saveToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'saveToast';
+    t.style.cssText = `position:fixed;bottom:24px;right:24px;background:#40d4a0;color:#0c0c10;
+      font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:700;
+      padding:10px 18px;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;`;
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2000);
+}
+
+// ── INIT: load active plan or seed defaults ───────────────────
+(function init() {
+  const db = dbLoad();
+  if (Object.keys(db.plans).length === 0) {
+    // First run — seed with current numbers as "Current"
+    const b = cloneDefaults();
+    db.plans['Current'] = { income: 18000, budget: budgetToSlim(b) };
+    db.activePlan = 'Current';
+    dbSave(db);
+    budget = b;
+  } else {
+    const plan = db.plans[db.activePlan] || db.plans[Object.keys(db.plans)[0]];
+    budget = slimToBudget(plan.budget);
+    document.getElementById('incomeInput').value = plan.income || 18000;
+  }
+})();
+
+let openPanels = {};
+
+function getIncome() {
+  return parseInt(document.getElementById('incomeInput').value) || 18000;
+}
+
+function totalExpenses() {
+  return budget.reduce((s, b) => s + b.val, 0);
+}
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('en-SA');
+}
+
+// Recompute item.val from its subs, update all DOM for that item
+function syncItemFromSubs(idx) {
+  const item = budget[idx];
+  const newVal = item.subs.reduce((a,s) => a + (s.val||0), 0);
+  item.val = newVal;
+
+  const income = getIncome();
+  const maxForSlider = Math.max(newVal * 2, 500);
+  const pct = ((newVal / income) * 100).toFixed(1);
+
+  const amtEl = document.getElementById(`amt-${item.id}`);
+  const pctEl = document.getElementById(`pct-${item.id}`);
+  const fillEl = document.getElementById(`fill-${item.id}`);
+  const sliderEl = document.getElementById(`slider-${item.id}`);
+  const totalEl = document.getElementById(`subtotal-${item.id}`);
+
+  if (amtEl) amtEl.textContent = `−${fmt(newVal)}`;
+  if (pctEl) pctEl.textContent = `${pct}%`;
+  if (sliderEl) {
+    sliderEl.max = maxForSlider;
+    sliderEl.value = newVal;
+  }
+  if (fillEl && sliderEl) {
+    const fp = (newVal / maxForSlider * 100).toFixed(1);
+    fillEl.style.width = `${fp}%`;
+  }
+  if (totalEl) totalEl.textContent = `SAR ${fmt(newVal)}`;
+
+  recalc();
+}
+
+// Sync subs proportionally when slider is dragged
+function syncSubsFromSlider(idx, newTotal) {
+  const item = budget[idx];
+  const oldTotal = item.subs.reduce((a,s) => a+(s.val||0), 0);
+  const ratio = oldTotal > 0 ? newTotal / oldTotal : 1;
+
+  item.subs.forEach((s, si) => {
+    s.val = Math.round(s.val * ratio);
+    const inp = document.getElementById(`subinp-${item.id}-${si}`);
+    if (inp) inp.value = s.val;
+  });
+
+  item.val = newTotal;
+
+  const income = getIncome();
+  const pct = ((newTotal / income) * 100).toFixed(1);
+  const maxForSlider = Math.max(newTotal * 2, 500);
+
+  const amtEl = document.getElementById(`amt-${item.id}`);
+  const pctEl = document.getElementById(`pct-${item.id}`);
+  const fillEl = document.getElementById(`fill-${item.id}`);
+  const totalEl = document.getElementById(`subtotal-${item.id}`);
+
+  if (amtEl) amtEl.textContent = `−${fmt(newTotal)}`;
+  if (pctEl) pctEl.textContent = `${pct}%`;
+  if (fillEl) fillEl.style.width = `${(newTotal/maxForSlider*100).toFixed(1)}%`;
+  if (totalEl) totalEl.textContent = `SAR ${fmt(newTotal)}`;
+
+  autoSave();
+  recalc();
+}
+
+function buildSubsHTML(item, idx) {
+  return item.subs.map((s, si) => `
+    <div class="sub-item" id="subrow-${item.id}-${si}">
+      <input class="sub-item-name-input" type="text" value="${s.name}"
+        title="Click to rename"
+        onchange="renameSub(${idx},${si},this.value)"
+        onblur="renameSub(${idx},${si},this.value)">
+      <span class="sub-item-sar">SAR</span>
+      <input class="sub-item-input" id="subinp-${item.id}-${si}" type="number" value="${s.val}" min="0" step="50"
+        oninput="updateSubVal(${idx},${si},this.value)"
+        onchange="updateSubVal(${idx},${si},this.value)">
+      <button class="sub-delete-btn" onclick="deleteSub(${idx},${si})" title="Remove line">✕</button>
+    </div>
+  `).join('');
+}
+
+function buildUI() {
+  const container = document.getElementById('budgetItems');
+  container.innerHTML = '';
+
+  budget.forEach((item, idx) => {
+    const income = getIncome();
+    const val = item.val;
+    const maxForSlider = Math.max(val * 2, 500);
+    const pct = ((val / income) * 100).toFixed(1);
+    const fillPct = (val / maxForSlider * 100).toFixed(1);
+
+    const div = document.createElement('div');
+    div.className = 'budget-item';
+    div.id = `item-${item.id}`;
+
+    div.innerHTML = `
+      <div class="bi-top">
+        <div class="bi-name">
+          <div class="bi-dot" style="background:${item.color}"></div>
+          <span>${item.emoji} ${item.name}</span>
+        </div>
+        <div class="bi-right">
+          <button class="expand-btn" onclick="toggleSubs('${item.id}')" id="expbtn-${item.id}">
+            ${openPanels[item.id] ? '− detail' : '+ detail'}
+          </button>
+          <span class="bi-pct" id="pct-${item.id}">${pct}%</span>
+          <span class="bi-amount" style="color:${item.color}" id="amt-${item.id}">−${fmt(val)}</span>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-fill" id="fill-${item.id}" style="width:${fillPct}%;background:${item.color}"></div>
+        <input type="range" id="slider-${item.id}" min="0" max="${maxForSlider}" step="${item.step}" value="${val}"
+          style="color:${item.color}"
+          oninput="syncSubsFromSlider(${idx}, parseInt(this.value))">
+      </div>
+      <div class="sub-items ${openPanels[item.id] ? 'open' : ''}" id="subs-${item.id}">
+        <div id="subrows-${item.id}">${buildSubsHTML(item, idx)}</div>
+        <button class="sub-add-btn" onclick="addSub(${idx})">＋ Add line item</button>
+        <div class="sub-total-row">
+          <span class="sub-total-label">Subtotal</span>
+          <span class="sub-total-val" id="subtotal-${item.id}" style="color:${item.color}">SAR ${fmt(val)}</span>
+        </div>
+      </div>
+    `;
+
+    container.appendChild(div);
+  });
+
+  recalc();
+}
+
+function toggleSubs(id) {
+  const el = document.getElementById(`subs-${id}`);
+  const btn = document.getElementById(`expbtn-${id}`);
+  const isOpen = el.classList.toggle('open');
+  openPanels[id] = isOpen;
+  btn.textContent = isOpen ? '− detail' : '+ detail';
+}
+
+function updateSubVal(idx, si, rawVal) {
+  const v = parseInt(rawVal) || 0;
+  budget[idx].subs[si].val = v;
+  syncItemFromSubs(idx);
+  autoSave();
+}
+
+function renameSub(idx, si, newName) {
+  budget[idx].subs[si].name = newName.trim() || 'Item';
+  autoSave();
+}
+
+function deleteSub(idx, si) {
+  if (budget[idx].subs.length <= 1) return; // keep at least one
+  budget[idx].subs.splice(si, 1);
+  // rebuild just this item's sub rows
+  rebuildSubRows(idx);
+  syncItemFromSubs(idx);
+}
+
+function addSub(idx) {
+  budget[idx].subs.push({ name: 'New item', val: 0 });
+  rebuildSubRows(idx);
+  // focus the new name input
+  const item = budget[idx];
+  const si = item.subs.length - 1;
+  const inp = document.getElementById(`subinp-${item.id}-${si}`);
+  if (inp) { inp.focus(); inp.select(); }
+}
+
+function rebuildSubRows(idx) {
+  const item = budget[idx];
+  const container = document.getElementById(`subrows-${item.id}`);
+  if (container) container.innerHTML = buildSubsHTML(item, idx);
+}
+
+function recalc() {
+  const income = getIncome();
+  const expenses = totalExpenses();
+  const surplus = income - expenses;
+  const rate = (surplus / income * 100).toFixed(1);
+
+  document.getElementById('statIncome').textContent = fmt(income);
+  document.getElementById('statExpenses').textContent = fmt(expenses);
+  document.getElementById('statSurplus').textContent = surplus >= 0 ? fmt(surplus) : `−${fmt(Math.abs(surplus))}`;
+  document.getElementById('statRate').textContent = `${Math.max(0, parseFloat(rate)).toFixed(1)}%`;
+
+  const surplusEl = document.getElementById('statSurplus');
+  surplusEl.style.color = surplus < 0 ? 'var(--accent3)' : surplus < income * 0.15 ? 'var(--accent)' : 'var(--accent2)';
+
+  document.getElementById('alertBanner').style.display = surplus < 0 ? 'block' : 'none';
+  document.getElementById('totalExpLabel').textContent = `Total: SAR ${fmt(expenses)}`;
+
+  budget.forEach(item => {
+    const pctEl = document.getElementById(`pct-${item.id}`);
+    if (pctEl) pctEl.textContent = `${((item.val / income) * 100).toFixed(1)}%`;
+  });
+
+  drawDonut(income, expenses, surplus, rate);
+  drawProjection(surplus);
+  drawHealth(income, expenses, surplus, rate);
+}
+
+function drawDonut(income, expenses, surplus, rate) {
+  const svg = document.getElementById('donutSvg');
+  const cx = 90, cy = 90, r = 70, strokeW = 22;
+  const circ = 2 * Math.PI * r;
+  svg.innerHTML = '';
+
+  const bg = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  bg.setAttribute('cx', cx); bg.setAttribute('cy', cy); bg.setAttribute('r', r);
+  bg.setAttribute('fill','none'); bg.setAttribute('stroke','#1a1a24'); bg.setAttribute('stroke-width', strokeW);
+  svg.appendChild(bg);
+
+  let offset = 0;
+  budget.forEach(item => {
+    const frac = Math.min(item.val / income, 1);
+    if (frac <= 0) return;
+    const dash = frac * circ;
+    const gap = circ - dash;
+    const arc = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    arc.setAttribute('cx', cx); arc.setAttribute('cy', cy); arc.setAttribute('r', r);
+    arc.setAttribute('fill','none');
+    arc.setAttribute('stroke', item.color);
+    arc.setAttribute('stroke-width', strokeW);
+    arc.setAttribute('stroke-dasharray', `${dash} ${gap}`);
+    arc.setAttribute('stroke-dashoffset', -offset * circ);
+    arc.setAttribute('stroke-linecap', 'butt');
+    svg.appendChild(arc);
+    offset += frac;
+  });
+
+  const savingsRate = Math.max(0, parseFloat(rate));
+  document.getElementById('donutCenter').textContent = `${savingsRate.toFixed(1)}%`;
+
+  document.getElementById('donutLegend').innerHTML = budget.map(item => `
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${item.color}"></div>
+      <span class="legend-name">${item.emoji} ${item.name}</span>
+      <span class="legend-val" style="color:${item.color}">SAR ${fmt(item.val)}</span>
+    </div>
+  `).join('') + `
+    <div class="legend-item" style="border-top:1px solid var(--border);margin-top:6px;padding-top:6px">
+      <div class="legend-dot" style="background:var(--accent2)"></div>
+      <span class="legend-name" style="color:var(--accent2);font-weight:600">💰 Surplus</span>
+      <span class="legend-val" style="color:var(--accent2)">${surplus >= 0 ? '+' : '−'}SAR ${fmt(Math.abs(surplus))}</span>
+    </div>
+  `;
+}
+
+function drawProjection(monthlySurplus) {
+  const container = document.getElementById('projBars');
+  const labels = ['Age 26','Age 27','Age 28','Age 29','Age 30'];
+  const colors = ['var(--c4)','var(--c5)','var(--c7)','var(--c1)','var(--c2)'];
+  let fv = 0;
+  const values = labels.map(() => {
+    fv = fv * 1.08 + Math.max(0, monthlySurplus) * 12;
+    return Math.round(fv);
+  });
+  const maxVal = Math.max(...values, 1);
+  container.innerHTML = values.map((v, i) => `
+    <div class="proj-row">
+      <span class="proj-label">${labels[i]}</span>
+      <div class="proj-bar-track">
+        <div class="proj-bar-fill" style="width:${(v/maxVal*100).toFixed(1)}%;background:${colors[i]}"></div>
+      </div>
+      <span class="proj-val" style="color:${colors[i]}">${v >= 1000000 ? (v/1000000).toFixed(2)+'M' : Math.round(v/1000)+'K'}</span>
+    </div>
+  `).join('');
+}
+
+function drawHealth(income, expenses, surplus, rate) {
+  const rateNum = parseFloat(rate);
+  const savingsScore = Math.min(40, Math.max(0, rateNum * 1.15));
+  const housingScore = (() => {
+    const hp = budget.find(b => b.id === 'rent').val / income * 100;
+    return hp <= 20 ? 20 : hp <= 25 ? 15 : hp <= 30 ? 10 : 5;
+  })();
+  const discretScore = (() => {
+    const ep = budget.find(b => b.id === 'entertainment').val / income * 100;
+    return ep <= 8 ? 20 : ep <= 12 ? 15 : ep <= 16 ? 10 : 5;
+  })();
+  const surplusScore = surplus > 0 ? Math.min(20, surplus / income * 60) : 0;
+  const total = Math.round(savingsScore + housingScore + discretScore + surplusScore);
+
+  const scoreEl = document.getElementById('healthScore');
+  scoreEl.textContent = total;
+  scoreEl.style.color = total >= 75 ? 'var(--accent2)' : total >= 50 ? 'var(--accent)' : 'var(--accent3)';
+  document.getElementById('healthLabel').textContent =
+    total >= 80 ? 'Excellent' : total >= 65 ? 'Good Shape' : total >= 50 ? 'Needs Work' : 'At Risk';
+
+  document.getElementById('healthBars').innerHTML = [
+    { label:'Savings rate', score:savingsScore, max:40, color:'var(--accent2)' },
+    { label:'Housing %',    score:housingScore,  max:20, color:'var(--c1)' },
+    { label:'Discretionary',score:discretScore,  max:20, color:'var(--c5)' },
+    { label:'Surplus size', score:surplusScore,  max:20, color:'var(--c4)' },
+  ].map(m => `
+    <div class="hb-row">
+      <span class="hb-label">${m.label}</span>
+      <div class="hb-track"><div class="hb-fill" style="width:${(m.score/m.max*100).toFixed(0)}%;background:${m.color}"></div></div>
+      <span class="hb-val" style="color:${m.color}">${Math.round(m.score)}/${m.max}</span>
+    </div>
+  `).join('');
+}
+
+function resetBudget() {
+  if (!confirm('Reset this plan to defaults?')) return;
+  budget = cloneDefaults();
+  openPanels = {};
+  document.getElementById('incomeInput').value = 18000;
+  autoSave();
+  buildUI();
+}
+
+// Save on income change
+document.getElementById('incomeInput').addEventListener('change', autoSave);
+
+buildUI();
+renderPlanBar();
+</script>
+</body>
+</html>
